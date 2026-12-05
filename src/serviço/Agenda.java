@@ -1,4 +1,4 @@
-package serviço;
+package servico;
 
 import java.util.List;
 

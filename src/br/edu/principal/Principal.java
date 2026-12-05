@@ -1,16 +1,24 @@
-package br.edu.principal;
+package br.edu.Principal;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
-public class Principal {
+import dao.ContatoDAO;
+import modelo.Contato;
+import serviço.Agenda;
+
+import uteis.Uteis;
+
+public class principal {
 	
 	public static void main(String[] args) {
 
 		List<Contato> contatos = new ArrayList<>();
+		
+		ContatoDAO dao = new ContatoDAO("contatos.txt");
 
-        Persistencia.carregarContatos(contatos);
+		dao.carregarContatos(contatos);
         
         int opcao;
         
@@ -19,8 +27,10 @@ public class Principal {
         Uteis.mostraInicializacao(); 
 
         while (true) {
+        	
         	Uteis.mostraMenu();
-            opcao = Uteis.selecionaOpcao(sc);
+            
+        	opcao = Uteis.selecionaOpcao(sc);
 
             switch (opcao) {
                 case 1-> Agenda.adicionar(sc, contatos);           	
@@ -29,10 +39,16 @@ public class Principal {
                 case 4-> Agenda.atualizar(sc, contatos);           	
                 case 5-> Agenda.excluir(sc, contatos);          	
                 case 6-> {
-                	Persistencia.salvarContatos(contatos);
-                	Uteis.sair();
-                	sc.close();
-                	return;
+                	boolean salvou = dao.salvarContatos(contatos);
+                    if (salvou) {
+                        Uteis.sair();
+                        sc.close();
+                        return;
+                    }
+                    else {
+                        System.out.println("Não foi possível salvar os contatos.");
+                        System.out.println("A aplicação continuará em execução.");
+                    }
                 }
                 case 7-> Uteis.sobre();
                 default -> System.out.println("Opção Inválida!");
